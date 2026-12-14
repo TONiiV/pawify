@@ -1,0 +1,4 @@
+interface:
+  display_name: "PawCue"
+  short_description: "Turn a pet photo into four looping agent avatars"
+  default_prompt: "Use $pawcue to create idle, working, waiting and celebrating loops from my pet photo with ImageGen keyframes."

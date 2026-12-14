@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data:; img-src data:">
+<link rel="icon" href="data:,">
+<title>PawCue</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f6f3;--dim:#a1a29e;--accent:#c1ee96}
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:#171819;color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select{font:inherit;color:inherit;background:transparent;cursor:pointer;border:none;padding:0}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+button:active{transform:scale(.97)}
+main{text-align:center;width:min(100%,480px);padding:24px 12px}
+header{display:flex;justify-content:center;align-items:center;margin-bottom:32px}
+select{appearance:none;max-width:230px;padding:8px 34px 8px 15px;border-radius:22px;background:#28292b;font-size:14px}
+label{position:relative}
+label:after{content:"";position:absolute;right:15px;top:13px;border:solid #ccc;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg);pointer-events:none}
+#portrait{position:relative;display:block;margin:auto;width:min(66vw,256px);aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;background:#000;box-shadow:0 0 0 1px #ffffff13,0 12px 40px #0002}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+h1{font-size:clamp(28px,6vw,36px);line-height:1.14;letter-spacing:-.04em;font-weight:600;overflow-wrap:anywhere;margin:20px auto 6px}
+#status{display:flex;align-items:center;justify-content:center;gap:8px;color:#b9babd;font-size:20px;letter-spacing:-.015em;overflow-wrap:anywhere}
+#status:before{content:"";background:var(--light);width:.5em;height:.5em;flex:none;border-radius:50%;box-shadow:0 0 11px color-mix(in srgb,var(--light) 33%,transparent)}
+nav{display:flex;gap:2px;margin:32px auto 0;background:#242628;border:1px solid #ffffff0d;border-radius:32px;padding:4px;width:fit-content;max-width:100%}
+nav button{padding:10px clamp(8px,2.4vw,16px);font-size:clamp(12px,3vw,14px);border-radius:24px;color:var(--dim);font-weight:500;transition:background .16s ease,color .16s ease}
+nav button:hover{color:white}
+nav button[aria-pressed=true]{color:#1b1b1c;background:var(--ink)}
+footer{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:18px;color:var(--dim)}
+footer button,footer a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;min-height:36px}
+footer button:hover,footer a:hover{color:white}
+footer button[aria-pressed=true]{color:var(--accent)}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+#problem{color:#f3b49b}
+@media(max-height:500px){
+ main{padding-block:10px}header{margin-bottom:10px}
+ #portrait{width:min(55vw,43svh,200px)}
+ h1{font-size:25px;margin:9px auto 2px}
+ #status{font-size:16px}nav{margin-top:13px}footer{margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header hidden><label><select aria-label="Choose animal"></select></label></header>
+<button id="portrait" aria-label="Next state"></button>
+<h1></h1>
+<div id="status" role="status"></div>
+<nav aria-label="Choose state">
+<button data-key="idle">Idle</button><button data-key="work">Working</button>
+<button data-key="waiting">Waiting</button><button data-key="happy">Celebrate</button>
+</nav>
+<footer>
+<button id="auto"><svg viewBox="0 0 24 24"><path d="M20 6H8a5 5 0 0 0-5 5M17 3l3 3-3 3M4 18h12a5 5 0 0 0 5-5M7 15l-3 3 3 3"/></svg>Cycle</button>
+<button id="pause"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg><span>Pause</span></button>
+<a id="save" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>MP4</a>
+</footer>
+<p id="problem" role="alert" hidden>Video unavailable. Check your browser's H.264 playback.</p>
+</main>
+<script>
+const packs=/*DATA*/null
+const $=q=>document.querySelector(q), hero=$('#portrait'), choose=$('select')
+const items=[...document.querySelectorAll('[data-key]')]
+const keys=items.map(b=>b.dataset.key)
+const colors=['#8cde91','#f1ad6e','#6dcafa','#ffdb66']
+const labels=['Connected','Working','Waiting for you','All done']
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let active=-1, paused=reduced, auto=false, timer, pack
+let clips=[]
+function schedule(){
+  clearTimeout(timer)
+  $('#auto').setAttribute('aria-pressed',String(auto))
+  if(auto&&!paused)timer=setTimeout(()=>show((active+1)%keys.length),5000)
+}
+function playback(){
+  const v=clips[active]
+  $('#pause span').textContent=paused?'Play':'Pause'
+  $('#pause path').setAttribute('d',paused?'M7 4L20 12 7 20Z':'M7 5v14M17 5v14')
+  if(paused)clips.forEach(c=>c.pause())
+  else v.play().catch(e=>{
+    if(e.name==='NotAllowedError'&&v===clips[active]){paused=true;playback();schedule()}
+  })
+}
+function show(index,label){
+  const v=clips[index],previous=clips[active]
+  if(v!==previous){
+    clips.forEach(c=>{c.getAnimations().forEach(a=>a.cancel());c.style.zIndex=c===v?2:c===previous?1:0})
+    active=index
+    v.currentTime=0
+    if(previous&&!reduced&&!paused){
+      const fade=v.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-in-out'})
+      fade.finished.then(()=>{if(previous!==clips[active])previous.pause()}).catch(()=>{})
+    }
+    clips.forEach(c=>{if(c!==v&&c!==previous)c.pause()})
+    if(previous&&(reduced||paused))previous.pause()
+    $('#problem').hidden=!v.error
+  }
+  items.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+  $('#status').textContent=label||labels[index]
+  $('#status').style.setProperty('--light',colors[index])
+  $('#save').href=v.src
+  $('#save').download=keys[index]+'.mp4'
+  playback()
+  schedule()
+}
+function mount(i){
+  const index=Math.max(0,active)
+  clips.forEach(v=>v.pause())
+  pack=packs[i]
+  $('h1').textContent=pack.name
+  document.title=pack.name+' · PawCue'
+  hero.replaceChildren()
+  clips=keys.map(key=>{
+    const v=document.createElement('video')
+    v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto'
+    v.onerror=()=>{if(v===clips[active])$('#problem').hidden=false}
+    v.src=pack.clips[key]
+    hero.append(v)
+    return v
+  })
+  active=-1
+  show(index)
+}
+window.setAgentStatus=(key,label='')=>{
+  const index=keys.indexOf(key)
+  if(index<0)return false
+  auto=false
+  show(index,label)
+  return true
+}
+items.forEach((b,i)=>b.onclick=()=>window.setAgentStatus(keys[i]))
+hero.onclick=()=>window.setAgentStatus(keys[(active+1)%keys.length])
+$('#auto').onclick=()=>{auto=!auto;if(auto)paused=false;playback();schedule()}
+$('#pause').onclick=()=>{paused=!paused;playback();schedule()}
+packs.forEach((p,i)=>choose.add(new Option(p.name,i)))
+$('header').hidden=packs.length===1
+choose.onchange=()=>mount(choose.selectedIndex)
+document.addEventListener('keydown',e=>{
+  if(e.target===choose||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+  if(e.key==='ArrowRight')hero.click()
+  if(e.key==='ArrowLeft')window.setAgentStatus(keys[(active+keys.length-1)%keys.length])
+  if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('#pause').click()}
+})
+mount(0)
+</script>
+</body>
+</html>
