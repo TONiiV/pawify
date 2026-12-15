@@ -92,7 +92,9 @@ class Pawify(unittest.TestCase):
         installed = self.work / "installed skill"
         shutil.copytree(SKILL, installed)
         env = dict(os.environ, PAWIFY_HOME=str(self.work / "empty"))
-        launcher = installed / "scripts" / "pawify"
+        launcher = (
+            installed / "scripts" / ("pawify.cmd" if os.name == "nt" else "pawify")
+        )
         prompt = subprocess.check_output(
             [launcher, "prompt", "--identity", "brown rabbit"], env=env, text=True
         )
@@ -207,7 +209,7 @@ class Pawify(unittest.TestCase):
             [("狗子", self.pack), ("</script><script>alert(1)</script>", self.pack)],
             dest,
         )
-        html = dest.read_text()
+        html = dest.read_text(encoding="utf-8")
         self.assertEqual(html.count("data:video/mp4;base64,"), 8)
         self.assertEqual(html.count("</script>"), 1)
         self.assertNotIn("/*DATA*/null", html)
@@ -215,7 +217,7 @@ class Pawify(unittest.TestCase):
         self.assertIn("window.setAgentStatus", html)
         with self.assertRaises(FileExistsError):
             self.cli("export", self.pack, "--out", dest)
-        self.assertEqual(html, dest.read_text())
+        self.assertEqual(html, dest.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

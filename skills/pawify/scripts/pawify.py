@@ -177,6 +177,8 @@ def requirements(flux: bool) -> list[str]:
     missing = [exe for exe in ("ffmpeg", "ffprobe") if not shutil.which(exe)]
     if not os.access(engine.ENGINE, os.X_OK):
         missing.append("sd-cli")
+    if os.name == "nt":
+        missing.extend(engine.windows_missing())
     if (
         sys.platform == "darwin"
         and not engine.ENGINE.with_name("libstable-diffusion.dylib").is_file()
@@ -307,12 +309,10 @@ def cli():
     p = argparse.ArgumentParser(
         prog="pawify",
         description=__doc__,
-        epilog="Run pawify setup [--flux] to install the local renderer on Apple Silicon.",
+        epilog="Run pawify setup [--flux] to install the local renderer on Apple Silicon or Windows x64 with NVIDIA.",
     )
     subs = p.add_subparsers(dest="action", required=True)
-    setup = subs.add_parser(
-        "setup", help="Install the Apple Silicon renderer via the launcher"
-    )
+    setup = subs.add_parser("setup", help="Install the local renderer via the launcher")
     setup.add_argument(
         "--flux", action="store_true", help="Also install local FLUX.2 portrait models"
     )
@@ -357,7 +357,7 @@ def cli():
     ex.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     if args.action == "setup":
-        p.error("Use the pawify shell launcher to install the renderer.")
+        p.error("Use the pawify launcher to install the renderer.")
     elif args.action == "prompt":
         print(prompt(args.identity))
     elif args.action == "doctor":

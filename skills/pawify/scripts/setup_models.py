@@ -1,17 +1,23 @@
-"""Install pinned model snapshots, the tiny video codec and the macOS engine."""
+"""Install pinned model snapshots, the tiny video codec and the local inference engine."""
 
 import argparse
+import os
+import shutil
 import subprocess
 import tempfile
-from hashlib import sha256
+import zipfile
+from hashlib import file_digest
 from pathlib import Path
 
-from engine import ENGINE, FILES, FLUX, MODELS, ROOT
-from huggingface_hub import hf_hub_download
+from engine import ENGINE, FILES, FLUX, MODELS, ROOT, WINDOWS_DLLS, windows_missing
 
 RELEASE = "master-1244-40ed8c4"
 ARCHIVE = "sd-master-40ed8c4-bin-Darwin-macOS-26.7.3-arm64.zip"
 DIGEST = "c7e6ce22b5cb696d70d026ffb03db93f91561ba1ade3be52d4a3b7949810cb18"
+WINDOWS_PACKAGES = {
+    "sd-master-40ed8c4-bin-win-cuda12-x64.zip": "ecccf95bae8e05caf0814896e16e695dac38dd68923a673729b644ed6803cdfa",
+    "cudart-sd-bin-win-cu12-x64.zip": "fe20366827d357c00797eebb58244dddab7fd9a348d70090c3871004c320f38d",
+}
 WAN = "jayn7/WAN2.2-I2V_A14B-DISTILL-LIGHTX2V-4STEP-GGUF"
 REPOS = {
     "rife": ("edgetools/rife", "321b593c5f36c26f5b08fa2838dcf5eece382fa0", ""),
@@ -58,17 +64,59 @@ def fetch(url, path, digest):
         ],
         check=True,
     )
-    if sha256(path.read_bytes()).hexdigest() != digest:
-        raise RuntimeError(f"SHA256 mismatch for {path.name}")
+    with path.open("rb") as stream:
+        if file_digest(stream, "sha256").hexdigest() != digest:
+            raise RuntimeError(f"SHA256 mismatch for {path.name}")
+
+
+def install_windows(temp):
+    if not all(ENGINE.with_name(f).is_file() for f in (ENGINE.name, *WINDOWS_DLLS)):
+        stage = temp / "bin"
+        stage.mkdir()
+        for name, digest in WINDOWS_PACKAGES.items():
+            archive = temp / name
+            fetch(
+                "https://github.com/leejet/stable-diffusion.cpp/releases/download/"
+                f"{RELEASE}/{name}",
+                archive,
+                digest,
+            )
+            with zipfile.ZipFile(archive) as package:
+                for member in package.namelist():
+                    if Path(member).name == member and (
+                        member == ENGINE.name or member.endswith((".dll", ".txt"))
+                    ):
+                        package.extract(member, stage)
+        for file in stage.iterdir():
+            file.replace(ENGINE.parent / file.name)
+    missing = windows_missing()
+    if missing or not ENGINE.is_file():
+        raise RuntimeError("Missing: " + ", ".join(missing or [ENGINE.name]))
+
+
+def link_windows(source, dest):
+    # NTFS hard links need no Developer Mode. Stage cross-volume copies so
+    # interrupted copies never appear as complete models.
+    with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
+        stage = Path(temp) / dest.name
+        try:
+            os.link(Path(source).resolve(), stage)
+        except OSError:
+            shutil.copyfile(source, stage)
+        stage.replace(dest)
 
 
 def setup(flux):
+    from huggingface_hub import hf_hub_download
+
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     MODELS.mkdir(exist_ok=True)
     ENGINE.parent.mkdir(exist_ok=True)
     dylib = ENGINE.with_name("libstable-diffusion.dylib")
     with tempfile.TemporaryDirectory(dir=ROOT) as temp:
-        if not (ENGINE.is_file() and dylib.is_file()):
+        if os.name == "nt":
+            install_windows(Path(temp))
+        elif not (ENGINE.is_file() and dylib.is_file()):
             archive = Path(temp) / ARCHIVE
             fetch(
                 "https://github.com/leejet/stable-diffusion.cpp/releases/download/"
@@ -106,7 +154,10 @@ def setup(flux):
         path = hf_hub_download(repo, prefix + FILES[k], revision=rev, token=False)
         if dest.is_symlink():
             dest.unlink()
-        dest.symlink_to(path)
+        if os.name == "nt":
+            link_windows(path, dest)
+        else:
+            dest.symlink_to(path)
     print("Ready:", ROOT)
 
 

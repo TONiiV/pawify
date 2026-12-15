@@ -61,7 +61,7 @@ Click any animation for its full MP4. The first column shows each source photo. 
 
 ### Try the player without models
 
-With Python 3.10+ and FFmpeg including ffprobe, bundle all 16 clips into one file.
+With Python 3.10+ and FFmpeg including ffprobe, bundle all 16 clips into one file. In Windows PowerShell, replace `./pawify` with `.\pawify.cmd`.
 
 ```sh
 git clone https://github.com/TONiiV/pawify.git
@@ -76,6 +76,20 @@ Open `out/gallery.html` in a browser. Choose an animal and tap the portrait or u
 ImageGen creates four matching portraits. Wan 2.2 uses each portrait as both endpoints of a video. RIFE adds intermediate frames, including across the loop boundary.
 
 The first setup downloads about **21.3 GB** of weights. Leave extra space for the runtime, cache and temporary frames. The examples below run from the cloned repository.
+
+### Windows x64 + NVIDIA
+
+Install uv, FFmpeg with ffprobe, and a compatible NVIDIA driver. Check that `nvidia-smi` works in PowerShell. Setup downloads the CUDA 12 engine and runtime. Use `.\pawify.cmd` wherever the other examples show `./pawify`.
+
+```powershell
+.\pawify.cmd setup
+.\pawify.cmd doctor
+.\pawify.cmd render --sheet examples/golden-retriever/sheet.png --preset preview --name Maple --out out/maple
+```
+
+Tested twice on an RTX 3000 Ada Laptop GPU (8 GB) with a 6 GiB VRAM budget. All four preview clips rendered. The idle head turn showed brief facial distortion. The optional FLUX portrait stage is untested on Windows.
+
+To use another drive, set `$env:PAWIFY_HOME = "D:\Pawify"` before setup and keep the same setting for later commands. The Windows launcher keeps its default model cache under that folder. Existing Hugging Face cache settings take precedence and cross-drive copies can require extra space.
 
 ### Apple Silicon
 

@@ -7,8 +7,10 @@ description: Turn one pet or animal photo into a four-state animated agent avata
 
 Work in a private output directory. Locate this SKILL.md using the active
 agent's skill location, including when installed via symlink. Resolve `S`
-to the absolute path of `scripts/pawify` relative to this file. Run
-`"$S" --help` for the CLI. The skill needs no repository checkout.
+relative to this file. In a POSIX shell set `S` to the absolute path of
+`scripts/pawify`. On Windows use `scripts/pawify.cmd` and replace every
+`"$S"` invocation below with `& $S` in PowerShell. For example, run
+`& $S doctor` with the full path stored in `$S`. The skill needs no repository checkout.
 If local commands are unavailable, give the user the brief and the commands
 for the remaining steps. Keep user photos, generated media and weights
 outside the skill installation.
@@ -46,11 +48,14 @@ Never reuse the demo clips as a result for a new animal.
    and use `--keyframes DIRECTORY` in place of `--sheet sheet.png`.
    Keep the file names `idle.png`, `work.png`, `waiting.png` and `happy.png`.
 
-## Render on Apple Silicon
+## Render locally
 
 Use Python 3.10+, FFmpeg with libx264, ffprobe and the supplied launcher.
-Run `"$S" doctor` first. Automatic setup needs uv, curl and unzip on
-Apple Silicon macOS. Explain the download size before a fresh install.
+Run `"$S" doctor` first. Setup requires uv and curl. On Apple Silicon
+macOS it also needs unzip. On Windows x64 check `nvidia-smi` first. The
+installer includes CUDA 12 libraries and targets CUDA0 with a 6 GiB budget.
+Use `preview` for an 8 GB NVIDIA laptop. Only the sheet-to-video route
+has been tested on Windows. Explain the download size before a fresh install.
 `"$S" setup` installs the runtime and about 21.3 GB of models. Respect the
 user's network and storage constraints. Use `PAWIFY_HOME` consistently
 when changing the default location under `~/.local/share/pawify`.

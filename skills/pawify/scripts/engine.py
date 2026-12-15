@@ -1,8 +1,11 @@
 """Local still and video inference. All paths are outside the skill directory."""
 
+import errno
 import os
 import subprocess
 import tempfile
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = (
@@ -10,7 +13,7 @@ ROOT = (
     .expanduser()
     .resolve()
 )
-ENGINE = ROOT / "engine/sd-cli"
+ENGINE = ROOT / "engine" / ("sd-cli.exe" if os.name == "nt" else "sd-cli")
 MODELS = ROOT / "models"
 STATES = ("idle", "work", "waiting", "happy")
 FLUX = ("klein", "qwen", "ae")
@@ -76,6 +79,37 @@ MOTION = {
 }
 
 
+WINDOWS_DLLS = (
+    "ggml.dll",
+    "ggml-base.dll",
+    "ggml-cpu-x64.dll",
+    "ggml-cuda.dll",
+    "stable-diffusion.dll",
+    "libsharpyuv.dll",
+    "libwebp.dll",
+    "libwebpdemux.dll",
+    "libwebpmux.dll",
+    "webm.dll",
+    "cublas64_12.dll",
+    "cublasLt64_12.dll",
+    "cudart64_12.dll",
+)
+
+
+def windows_missing():
+    missing = [name for name in WINDOWS_DLLS if not ENGINE.with_name(name).is_file()]
+    if not missing and ENGINE.is_file():
+        try:
+            devices = subprocess.check_output(
+                [ENGINE, "--list-devices"], stderr=subprocess.DEVNULL, timeout=30
+            )
+        except (OSError, subprocess.SubprocessError):
+            return ["working sd-cli.exe (check NVIDIA driver and VC++ x64 runtime)"]
+        if not any(row.split(b"\t")[0] == b"CUDA0" for row in devices.splitlines()):
+            missing.append("CUDA0 (check NVIDIA GPU and driver)")
+    return missing
+
+
 def ffmpeg(*args):
     subprocess.run(
         ["ffmpeg", "-nostdin", "-loglevel", "error", "-y", *args], check=True
@@ -89,12 +123,38 @@ def model(name):
     return file
 
 
-def infer(out, args, size, seed):
-    import fcntl
+@contextmanager
+def render_lock():
+    with (ROOT / "render.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
 
+            # Lock byte zero even for an empty file. LK_LOCK times out after 10s.
+            lock.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError as exc:
+                    if exc.errno != errno.EACCES:
+                        raise
+                    time.sleep(0.25)
+            try:
+                yield {}
+            finally:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield {"pass_fds": (lock.fileno(),)}
+
+
+def infer(out, args, size, seed):
     cmd = [
         ENGINE,
         *args,
+        *(["--backend", "cuda0"] if os.name == "nt" else []),
         "-W",
         str(size),
         "-H",
@@ -111,23 +171,20 @@ def infer(out, args, size, seed):
         "--params-backend",
         "disk",
         "--max-vram",
-        "11",
+        "6" if os.name == "nt" else "11",
         "--disable-image-metadata",
         "-o",
         out,
     ]
     log_path = ROOT / "inference.log"
-    # Serialize jobs that share the same unified-memory device.
-    with (ROOT / "render.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        with log_path.open("w") as log:
-            proc = subprocess.run(
-                cmd,
-                check=False,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                pass_fds=(lock.fileno(),),
-            )
+    with render_lock() as options, log_path.open("w") as log:
+        proc = subprocess.run(
+            cmd,
+            check=False,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            **options,
+        )
     if proc.returncode:
         raise RuntimeError(f"Inference exited {proc.returncode}. See {log_path}")
 

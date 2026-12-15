@@ -61,7 +61,7 @@ npx skills install TONiiV/pawify --skill pawify -p -a codex claude-code cursor g
 
 ### 不下载模型，先试播放器
 
-准备 Python 3.10+ 和带有 ffprobe 的 FFmpeg，即可把 16 段成片打包成一个文件。
+准备 Python 3.10+ 和带有 ffprobe 的 FFmpeg，即可把 16 段成片打包成一个文件。Windows PowerShell 请把 `./pawify` 换成 `.\pawify.cmd`。
 
 ```sh
 git clone https://github.com/TONiiV/pawify.git
@@ -76,6 +76,20 @@ cd pawify
 ImageGen 先制作四张外观一致的肖像。Wan 2.2 用同一张肖像约束每段视频的首尾，再由 RIFE 补帧，连最后一帧到第一帧之间也会补。
 
 首次安装会下载约 **21.3 GB** 模型，请为运行环境、缓存和临时帧预留额外空间。下面的命令在克隆后的仓库根目录执行。
+
+### Windows x64 + NVIDIA
+
+安装 uv、带有 ffprobe 的 FFmpeg 和兼容的 NVIDIA 驱动。在 PowerShell 中确认 `nvidia-smi` 可用。安装器会下载 CUDA 12 引擎和运行库。其他示例里的 `./pawify` 在 PowerShell 中写成 `.\pawify.cmd`。
+
+```powershell
+.\pawify.cmd setup
+.\pawify.cmd doctor
+.\pawify.cmd render --sheet examples/golden-retriever/sheet.png --preset preview --name Maple --out out/maple
+```
+
+在 RTX 3000 Ada Laptop（8 GB）上以 6 GiB 显存预算实测两轮，四个状态都能生成。待机转头时出现过短暂的面部变形。Windows 上尚未验证可选的 FLUX 出图步骤。
+
+如需换盘，安装前设置 `$env:PAWIFY_HOME = "D:\Pawify"`，后续命令保持相同设置。Windows 启动器默认把模型缓存放在这个目录下。已有的 Hugging Face 缓存配置优先，跨盘复制可能需要额外空间。
 
 ### Apple Silicon
 
