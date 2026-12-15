@@ -111,7 +111,7 @@ brew install uv ffmpeg
 
 ```sh
 ./pawify split --sheet sheet.png --out out/check
-./pawify render --keyframes out/check --name Mochi --preset detail --warm --out out/mochi
+./pawify render --keyframes out/check --identity "a silver tabby with olive eyes and a white chin" --name Mochi --preset detail --warm --out out/mochi
 ```
 
 </details>
@@ -138,8 +138,12 @@ FLUX.2 [klein] 4B 安装后可离线生成肖像，需要额外约 **7.5 GB** �
 ```sh
 ./pawify setup --flux
 ./pawify doctor --flux
-./pawify render --flux-photo dog.jpg --name Maple --out out/local-maple
+./pawify render --flux-photo otter.jpg --identity "a brown otter with small round ears and a pale whiskered muzzle" --out out/otter
 ```
+
+支持看图的助手会自动识别物种和外貌，让四张定妆照和四段视频沿用同一份描述。直接使用命令行时，可以像上面那样填写 `--identity`，也可以把这个参数和描述一起换成 `--auto-identity`，让本机正在运行的 Ollama 用已安装的 `gemma3:4b` 识图。自动识别可能出错。两项都不传时，命令行沿用通用提示词。
+
+`pack.json` 会保存描述和提示词。`--resume` 会复用它们，无需再次调用 Ollama。
 
 ## 接入助手
 

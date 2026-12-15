@@ -144,6 +144,84 @@ class Pawify(unittest.TestCase):
             self.cli("split", "--sheet", self.sheet, "--out", self.pack)
         self.assertFalse(self.pack.exists())
 
+    def test_auto_identity_reaches_flux_and_wan_and_survives_resume(self):
+        make_sheet(self.sheet)
+        args = (
+            "render",
+            "--flux-photo",
+            self.sheet,
+            "--out",
+            self.pack,
+            "--preset",
+            "preview",
+        )
+        identity = "an otter with rounded ears"
+
+        def fake_infer(out, options, size, seed):
+            self.assertIn(identity, options[options.index("-p") + 1])
+            shutil.copyfile(self.sheet, out)
+
+        with (
+            patch.object(app.http.client, "HTTPConnection") as client,
+            patch.object(app.engine, "model", side_effect=str),
+            patch.object(app.engine, "infer", side_effect=fake_infer) as infer,
+            patch.object(app.engine, "animate", side_effect=fake_animate) as animate,
+        ):
+            response = client.return_value.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'{"response":"an otter  with rounded ears."}'
+            self.cli(*args, "--auto-identity")
+            client.assert_called_once_with("127.0.0.1", 11434, timeout=120)
+            settings = json.loads((self.pack / "pack.json").read_text())["settings"]
+            self.assertEqual(settings["identity"], identity)
+            self.assertEqual(infer.call_count, 4)
+            self.assertEqual(animate.call_count, 4)
+            for call in animate.call_args_list:
+                motion = call.kwargs["motion"]
+                self.assertIn(identity, motion)
+                self.assertEqual(settings["motion"][call.args[1]], motion)
+            (self.pack / "work.mp4").unlink()
+            self.cli(*args, "--auto-identity", "--resume")
+            self.assertEqual(animate.call_count, 5)
+            self.assertEqual(client.call_count, 1)
+            with self.assertRaisesRegex(ValueError, "same source"):
+                self.cli(*args, "--resume", "--identity", "a tabby cat")
+            self.assertEqual(infer.call_count, 4)
+        self.assertNotIn(identity, app.engine.STILLS["idle"])
+        self.assertNotIn(identity, app.engine.MOTION["idle"])
+
+    def test_manual_identity_for_sheet_never_calls_ollama(self):
+        make_sheet(self.sheet)
+        with (
+            patch.object(app.http.client, "HTTPConnection") as client,
+            patch.object(app.engine, "animate", side_effect=fake_animate) as animate,
+        ):
+            self.render("--identity", "a brown rabbit")
+            self.render("--resume")
+            client.assert_not_called()
+            self.assertEqual(animate.call_count, 4)
+            for call in animate.call_args_list:
+                self.assertIn("a brown rabbit", call.kwargs["motion"])
+            with self.assertRaisesRegex(ValueError, "requires --flux-photo"):
+                self.render("--auto-identity")
+
+    def test_uncertain_vision_result_stops_before_inference(self):
+        make_sheet(self.sheet)
+        with patch.object(app.http.client, "HTTPConnection") as client:
+            response = client.return_value.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'{"response":"UNKNOWN"}'
+            with self.assertRaisesRegex(ValueError, "--identity"):
+                self.cli(
+                    "render",
+                    "--flux-photo",
+                    self.sheet,
+                    "--auto-identity",
+                    "--out",
+                    self.pack,
+                )
+            self.assertFalse(self.pack.exists())
+
     def test_resume_only_missing_and_prevent_accidental_mix(self):
         make_sheet(self.sheet)
 

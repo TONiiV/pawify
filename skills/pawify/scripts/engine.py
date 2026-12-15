@@ -189,7 +189,40 @@ def infer(out, args, size, seed):
         raise RuntimeError(f"Inference exited {proc.returncode}. See {log_path}")
 
 
-def still(source, out, state, seed):
+def portrait_prompts(identity):
+    if not identity:
+        return STILLS
+    subject = (
+        f"A professional studio photograph of {identity} from the reference photo. "
+        "Preserve the same animal's facial features, markings and natural proportions. "
+        "Black seamless studio background. Soft warm lighting and sharp catchlights in both eyes. "
+    )
+    poses = {
+        "idle": "Front view, close head-and-shoulders portrait, calmly looking straight at the camera. "
+        "Fill the frame from chest up with a little room above the head.",
+        "work": "The animal sits on the left in three-quarter profile facing right wearing black headphones. "
+        "Both front paws rest on the keyboard of an open slim silver laptop at right. "
+        "Medium shot from chest up, grey desk along bottom. Show head and paws.",
+        "waiting": "Front view, the animal looks down at a glowing blue crystal ball held between both front paws "
+        "on a grey table. Swirling luminous blue light in the glass orb softly illuminates the face. "
+        "Close-up from chest up, head and paws in frame.",
+        "happy": "Front view of the same smiling animal hugging a bright yellow five-pointed star plush toy "
+        "against its chest with both paws. Eyes softly closed, cheek resting on the soft yellow star. "
+        "Close up portrait from chest up, entire head and star in frame.",
+    }
+    return {state: subject + pose for state, pose in poses.items()}
+
+
+def motion_prompts(identity):
+    if not identity:
+        return MOTION
+    return {
+        state: f"Keep the same appearance throughout: {identity}. " + action
+        for state, action in MOTION.items()
+    }
+
+
+def still(source, out, state, seed, *, prompt=None):
     infer(
         out,
         [
@@ -202,7 +235,7 @@ def still(source, out, state, seed):
             "-r",
             source,
             "-p",
-            STILLS[state],
+            prompt or STILLS[state],
             "--steps",
             "4",
         ],

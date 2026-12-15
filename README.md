@@ -111,7 +111,7 @@ Open `out/maple/index.html`. The folder also contains four PNGs, four H.264 MP4s
 
 ```sh
 ./pawify split --sheet sheet.png --out out/check
-./pawify render --keyframes out/check --name Mochi --preset detail --warm --out out/mochi
+./pawify render --keyframes out/check --identity "a silver tabby with olive eyes and a white chin" --name Mochi --preset detail --warm --out out/mochi
 ```
 
 </details>
@@ -138,8 +138,12 @@ After setup, FLUX.2 [klein] 4B can create portraits offline. It needs about **7.
 ```sh
 ./pawify setup --flux
 ./pawify doctor --flux
-./pawify render --flux-photo dog.jpg --name Maple --out out/local-maple
+./pawify render --flux-photo otter.jpg --identity "a brown otter with small round ears and a pale whiskered muzzle" --out out/otter
 ```
+
+A vision-capable agent reads the photo and carries the same species and markings through all four portraits and videos. On the command line, use `--identity` as above or replace it and its value with `--auto-identity` to use a running local Ollama with `gemma3:4b` installed. Automatic recognition is optional and can misidentify the animal. With neither flag, the CLI uses generic prompts.
+
+`pack.json` stores the description and prompts. `--resume` reuses them without calling Ollama again.
 
 ## Integration
 

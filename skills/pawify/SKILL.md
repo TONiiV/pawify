@@ -27,10 +27,20 @@ Never reuse the demo clips as a result for a new animal.
   animal or photo. Otherwise infer a short description from visible features.
   Keep a supplied name. Use “Pawify” when the name is unknown.
 
+Before generating any portraits, including local FLUX, inspect the photo
+with the host's vision capability if permitted. Automatically write one short
+English noun phrase naming the species first, followed by visible traits
+such as ear shape, muzzle, eyes and coat markings. Avoid guessing breeds.
+For example, "a brown otter with small rounded ears and a pale whiskered muzzle".
+Pass that same phrase as `--identity` to both `prompt` and `render`, replacing
+the example below. For supplied panels inspect the animal in the panels.
+If the photo must stay on device, use only local vision or the user's
+description. With local Ollama and gemma3:4b installed, `--auto-identity`
+can replace `--identity` on a FLUX photo. Never upload a local-only photo.
+
 ## Make four matching portraits
 
-1. Inspect the reference. Record coat pattern, ears, eyes and distinguishing
-   features. Run `"$S" prompt --identity "a silver tabby with olive eyes and a white chin"`
+1. Run `"$S" prompt --identity "a silver tabby with olive eyes and a white chin"`
    with the actual description. The template is in [references/imagegen.txt](references/imagegen.txt).
 2. If the host exposes ImageGen, use its image editing tool with the photo
    as reference. Otherwise provide the filled brief for external generation
@@ -64,12 +74,12 @@ Run one render at a time. Expect minutes per pack. Choose `standard` normally,
 `preview` for drafts, or `detail --warm` for the Dio look.
 
 ```sh
-"$S" render --sheet sheet.png --name "Dio" --preset detail --warm --out pack
+"$S" render --sheet sheet.png --identity "a silver tabby with olive eyes and a white chin" --name "Dio" --preset detail --warm --out pack
 ```
 
 For offline portraits after setup, use `"$S" doctor --flux` and, if needed,
 `"$S" setup --flux` (about 7.5 GB extra). Run
-`"$S" render --flux-photo photo.jpg --name "Dio" --out pack`.
+`"$S" render --flux-photo photo.jpg --identity "a silver tabby with olive eyes and a white chin" --name "Dio" --out pack`.
 Add `--cat` for a rotated cat reference only. Props and markings may drift.
 Use the same command plus `--resume` after an interrupted render with a
 completed keyframe stage. Use fresh output paths when inputs change.
