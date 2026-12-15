@@ -1,10 +1,10 @@
 <div align="center">
 
-# PawCue
+# Pawify
 
 **One pet photo. Four reactions for your agent.**
 
-[中文](README.zh-CN.md) · [Try the gallery](#try-the-gallery) · [Install the skill](#install-the-skill) · [Photo credits](examples/README.md)
+**English** · [简体中文](README.zh-CN.md) · [Try the gallery](#try-the-gallery) · [Install the skill](#install-the-skill) · [Photo credits](examples/README.md)
 
 </div>
 
@@ -17,7 +17,7 @@
 
 Click a loop for the full MP4. The first column shows the source photos, except for Dio, whose original stays private. His thumbnail is a generated portrait.
 
-PawCue gives your pet a role in your coding session. Headphones go on while the agent works. A glowing orb means it needs your input. When the task is done, your pet hugs a yellow star.
+Pawify gives your pet a role in your coding session. Headphones go on while the agent works. A glowing orb means it needs your input. When the task is done, your pet hugs a yellow star.
 
 Generate four silent **five-second MP4s** once, then switch between them instantly in a self-contained HTML player. Playback works offline and needs no GPU.
 
@@ -26,29 +26,29 @@ Generate four silent **five-second MP4s** once, then switch between them instant
 With Python 3.10+ and FFmpeg (including `ffprobe`) on your path, run the following in a POSIX shell. This only packages the included examples.
 
 ```sh
-git clone https://github.com/TONiiV/pawcue.git
-cd pawcue
-./pawcue export examples/dio examples/golden-retriever examples/rabbit examples/red-panda --out out/gallery.html
+git clone https://github.com/TONiiV/pawify.git
+cd pawify
+./pawify export examples/dio examples/golden-retriever examples/rabbit examples/red-panda --out out/gallery.html
 ```
 
 Open `out/gallery.html` in your browser. Pick an animal, tap the portrait or use the arrow keys to change states. **Cycle** changes the pose every five seconds. **MP4** saves the active loop. The player respects reduced motion.
 
 ## Install the skill
 
-From the checkout, copy the [standalone skill](skills/pawcue/SKILL.md) into a free skill directory. The examples and weights stay outside the installation.
+From the checkout, copy the [standalone skill](skills/pawify/SKILL.md) into a free skill directory. The examples and weights stay outside the installation.
 
 ```sh
 mkdir -p "$HOME/.codex/skills"
-cp -R skills/pawcue "$HOME/.codex/skills/"
+cp -R skills/pawify "$HOME/.codex/skills/"
 ```
 
 In a new Codex session with ImageGen available, attach a photo and try this request.
 
-> $pawcue Make four loops of my dog Maple. Keep her white blaze and floppy left ear. Give me the offline player and the four videos.
+> $pawify Make four loops of my dog Maple. Keep her white blaze and floppy left ear. Give me the offline player and the four videos.
 
 Use one clear photo of one animal. The skill describes the markings, edits the reference with **ImageGen** and inspects a square sheet of four matching portraits. It then runs **Wan 2.2** locally with each portrait as both endpoints, drops the duplicate endpoint and uses **RIFE** to interpolate motion across the loop boundary.
 
-ImageGen uses the host's image service and its usage limits. The CLI provides the [exact prompt](skills/pawcue/references/imagegen.txt) and takes the sheet as a file. For a photo that must stay on the device, choose the [local route](#local-portraits) before sharing it with a hosted service.
+ImageGen uses the host's image service and its usage limits. The CLI provides the [exact prompt](skills/pawify/references/imagegen.txt) and takes the sheet as a file. For a photo that must stay on the device, choose the [local route](#local-portraits) before sharing it with a hosted service.
 
 ## Render on Apple Silicon
 
@@ -56,22 +56,22 @@ Tested on an M4 Mac mini with 24 GB unified memory. The automatic renderer insta
 
 ```sh
 brew install uv ffmpeg
-./pawcue setup
-./pawcue doctor
-./pawcue render --sheet examples/golden-retriever/sheet.png --preset preview --name Maple --out out/maple
+./pawify setup
+./pawify doctor
+./pawify render --sheet examples/golden-retriever/sheet.png --preset preview --name Maple --out out/maple
 ```
 
-The installer uses a private Python 3.12 environment, a pinned [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) build and about **21.3 GB** of model weights. Allow additional room for the runtime, cache and temporary frames. `PAWCUE_HOME` defaults to `~/.local/share/pawcue`. Hugging Face model files are linked from the Hub cache, so keep that cache in place.
+The installer uses a private Python 3.12 environment, a pinned [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) build and about **21.3 GB** of model weights. Allow additional room for the runtime, cache and temporary frames. `PAWIFY_HOME` defaults to `~/.local/share/pawify`. Hugging Face model files are linked from the Hub cache, so keep that cache in place.
 
 ### Make your own sheet
 
-1. Run `./pawcue prompt --identity "a silver tabby with olive eyes and a white chin"`, substituting your pet's markings.
+1. Run `./pawify prompt --identity "a silver tabby with olive eyes and a white chin"`, substituting your pet's markings.
 2. Give the printed brief **and the photo** to ImageGen. Save the single square result with an even side length as `sheet.png`. Compare it with the [rabbit sheet](examples/rabbit/sheet.png).
 3. Inspect the quadrants before spending time on video. Check the ears, paws, laptop, ball and star. If a portrait needs editing, replace only that square in the keyframe folder.
 
 ```sh
-./pawcue split --sheet sheet.png --out out/check
-./pawcue render --keyframes out/check --name Mochi --preset detail --warm --out out/mochi
+./pawify split --sheet sheet.png --out out/check
+./pawify render --keyframes out/check --name Mochi --preset detail --warm --out out/mochi
 ```
 
 A pack contains four PNGs, four H.264 MP4s, `pack.json` with settings and checksums, and a standalone `index.html`. After an interruption during video generation, rerun the same command with `--resume`. Changed inputs or keyframes require a fresh output directory.
@@ -89,9 +89,9 @@ Dio's four video passes took about 16 minutes in total on the test Mac. Still ge
 The optional FLUX.2 [klein] 4B route uses about 7.5 GB more weights. After setup, it can run from a photo without a hosted image service. Use `--cat` only for a cat that needs automatic orientation. Skip that flag for other animals.
 
 ```sh
-./pawcue setup --flux
-./pawcue doctor --flux
-./pawcue render --flux-photo cat.jpg --cat --name Mochi --out out/local-mochi
+./pawify setup --flux
+./pawify doctor --flux
+./pawify render --flux-photo cat.jpg --cat --name Mochi --out out/local-mochi
 ```
 
 ## Connect an agent
@@ -113,4 +113,4 @@ Run `python3 -m unittest discover -s tests -v` for offline tests with real FFmpe
 
 [MIT](LICENSE) covers the project code. See [example sources and model credits](examples/README.md) for the original photos and the components downloaded separately. The repository contains no weights or private source photos.
 
-The project began with a recording of Meta Muse and an approach inspired by [REA](https://github.com/morluto/rea). PawCue independently implements the visible interactions. The prompts and model choices here are our own.
+The project began with a recording of Meta Muse and an approach inspired by [REA](https://github.com/morluto/rea). Pawify independently implements the visible interactions. The prompts and model choices here are our own.

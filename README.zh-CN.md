@@ -1,10 +1,10 @@
 <div align="center">
 
-# PawCue
+# Pawify
 
 **一张宠物照，让你的编程助手有四种表情。**
 
-[English](README.md) · [试玩四只动物](#试玩四只动物) · [安装技能](#安装技能) · [照片出处](examples/README.md)
+[English](README.md) · **简体中文** · [试玩四只动物](#试玩四只动物) · [安装技能](#安装技能) · [照片出处](examples/README.md)
 
 </div>
 
@@ -26,29 +26,29 @@
 准备好 Python 3.10+ 和带有 `ffprobe` 的 FFmpeg。下面的命令只打包仓库里的成品，无需下载模型。
 
 ```sh
-git clone https://github.com/TONiiV/pawcue.git
-cd pawcue
-./pawcue export examples/dio examples/golden-retriever examples/rabbit examples/red-panda --out out/gallery.html
+git clone https://github.com/TONiiV/pawify.git
+cd pawify
+./pawify export examples/dio examples/golden-retriever examples/rabbit examples/red-panda --out out/gallery.html
 ```
 
 用浏览器打开 `out/gallery.html`。在顶部选择动物，点头像或按方向键切换状态。**Cycle** 每五秒切换一次，**MP4** 保存当前片段。开启系统的“减弱动态效果”后，播放器默认暂停。
 
 ## 安装技能
 
-在仓库目录里执行以下命令，把[完整技能](skills/pawcue/SKILL.md)复制到尚未安装 PawCue 的 Codex 环境中。技能可以单独使用。
+在仓库目录里执行以下命令，把[完整技能](skills/pawify/SKILL.md)复制到尚未安装 Pawify 的 Codex 环境中。技能可以单独使用。
 
 ```sh
 mkdir -p "$HOME/.codex/skills"
-cp -R skills/pawcue "$HOME/.codex/skills/"
+cp -R skills/pawify "$HOME/.codex/skills/"
 ```
 
 在支持 ImageGen 的 Codex 新会话里附上宠物照片，用一句话描述想保留的细节。
 
-> $pawcue 用这张照片给我的金毛做四个状态。保留额头的白毛和耷拉的左耳，给我可以离线打开的播放器和四段视频。
+> $pawify 用这张照片给我的金毛做四个状态。保留额头的白毛和耷拉的左耳，给我可以离线打开的播放器和四段视频。
 
 最好选一张只拍了一只动物、能看清脸和毛色的照片。技能默认用 **ImageGen** 做四格定妆照，检查每一格的构图和身份特征，再在本地用 **Wan 2.2** 生成动作。同一张图约束视频首尾，去掉重复的末帧，再用 **RIFE** 补帧，最后一帧到第一帧之间也会补。
 
-ImageGen 通过助手所在平台的图像服务处理照片，额度取决于平台。命令行提供[完整提示词](skills/pawcue/references/imagegen.txt)，接收生成好的图片。如果原照不能离开设备，请直接走[全本地流程](#全本地流程)，也不要把照片附到云端聊天中。
+ImageGen 通过助手所在平台的图像服务处理照片，额度取决于平台。命令行提供[完整提示词](skills/pawify/references/imagegen.txt)，接收生成好的图片。如果原照不能离开设备，请直接走[全本地流程](#全本地流程)，也不要把照片附到云端聊天中。
 
 ## 在 Apple Silicon 上生成视频
 
@@ -56,22 +56,22 @@ ImageGen 通过助手所在平台的图像服务处理照片，额度取决于�
 
 ```sh
 brew install uv ffmpeg
-./pawcue setup
-./pawcue doctor
-./pawcue render --sheet examples/golden-retriever/sheet.png --preset preview --name Maple --out out/maple
+./pawify setup
+./pawify doctor
+./pawify render --sheet examples/golden-retriever/sheet.png --preset preview --name Maple --out out/maple
 ```
 
-首次安装会准备独立的 Python 3.12 环境、固定版本的 [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) 和约 **21.3 GB** 模型文件。请为运行环境、缓存和临时帧预留额外空间。默认目录为 `~/.local/share/pawcue`，可用 `PAWCUE_HOME` 更改。模型目录中有指向 Hugging Face 缓存的链接，请保留相应缓存。
+首次安装会准备独立的 Python 3.12 环境、固定版本的 [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) 和约 **21.3 GB** 模型文件。请为运行环境、缓存和临时帧预留额外空间。默认目录为 `~/.local/share/pawify`，可用 `PAWIFY_HOME` 更改。模型目录中有指向 Hugging Face 缓存的链接，请保留相应缓存。
 
 ### 用自己的照片
 
-1. 执行 `./pawcue prompt --identity "a silver tabby with olive eyes and a white chin"`，把引号里的内容换成宠物特征。
+1. 执行 `./pawify prompt --identity "a silver tabby with olive eyes and a white chin"`，把引号里的内容换成宠物特征。
 2. 把完整提示词和照片一起交给 ImageGen。将生成的偶数边长正方形四格图保存为 `sheet.png`。可以参考[兔子的四格图](examples/rabbit/sheet.png)。
 3. 执行下面的第一条命令，检查耳朵、爪子、电脑、水晶球和星星。如果某一格需要重做，替换同名 PNG 即可。确认效果后执行第二条。
 
 ```sh
-./pawcue split --sheet sheet.png --out out/check
-./pawcue render --keyframes out/check --name Mochi --preset detail --warm --out out/mochi
+./pawify split --sheet sheet.png --out out/check
+./pawify render --keyframes out/check --name Mochi --preset detail --warm --out out/mochi
 ```
 
 输出目录里有四张 PNG、四段 H.264 MP4、记录参数和校验值的 `pack.json`，以及内嵌全部视频的 `index.html`。生成视频时意外中断，可以在原命令末尾加 `--resume` 续跑。更换输入图或关键帧时，请使用新的输出目录。
@@ -89,9 +89,9 @@ Dio 的四段视频在测试设备上总共用了约 16 分钟，出图时间另
 FLUX.2 [klein] 4B 需要额外约 7.5 GB 权重。安装好后，从照片到成片都可以在本机完成。仅在需要自动校正猫脸朝向时使用 `--cat`，其他动物请去掉该参数。
 
 ```sh
-./pawcue setup --flux
-./pawcue doctor --flux
-./pawcue render --flux-photo cat.jpg --cat --name Mochi --out out/local-mochi
+./pawify setup --flux
+./pawify doctor --flux
+./pawify render --flux-photo cat.jpg --cat --name Mochi --out out/local-mochi
 ```
 
 ## 接入助手

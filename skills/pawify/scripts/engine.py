@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = (
-    Path(os.environ.get("PAWCUE_HOME", Path.home() / ".local/share/pawcue"))
+    Path(os.environ.get("PAWIFY_HOME", Path.home() / ".local/share/pawify"))
     .expanduser()
     .resolve()
 )
@@ -85,7 +85,7 @@ def ffmpeg(*args):
 def model(name):
     file = MODELS / FILES[name]
     if not file.is_file():
-        raise FileNotFoundError(f"Missing {file.name}. Run pawcue setup first.")
+        raise FileNotFoundError(f"Missing {file.name}. Run pawify setup first.")
     return file
 
 

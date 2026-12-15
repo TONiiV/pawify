@@ -1,12 +1,12 @@
 ---
-name: pawcue
-description: Turn one pet or animal photo into a four-state animated agent avatar with ImageGen portraits, local Wan video, RIFE interpolation and a standalone HTML player. Use when asked for a pet that reacts to task status, looping pet animations, PawCue, 宠物动态头像, 打字小猫, or 四状态宠物头像. Also use to package existing PawCue MP4 loops.
+name: pawify
+description: Turn one pet or animal photo into a four-state animated agent avatar with ImageGen portraits, local Wan video, RIFE interpolation and a standalone HTML player. Use when asked for a pet that reacts to task status, looping pet animations, Pawify, 宠物动态头像, 打字小猫, or 四状态宠物头像. Also use to package existing Pawify MP4 loops.
 ---
 
-# PawCue
+# Pawify
 
 Work in a private output directory. Resolve `S` to the absolute path of
-`scripts/pawcue` beside this skill. Run `"$S" --help` for the CLI. Keep
+`scripts/pawify` beside this skill. Run `"$S" --help` for the CLI. Keep
 user photos, generated media and weights out of the skill installation.
 Never reuse the demo clips as a result for a new animal.
 
@@ -19,7 +19,7 @@ Never reuse the demo clips as a result for a new animal.
   portraits, deliver the inspected PNGs and stop before model setup.
 - If the animal is ambiguous or the reference is missing, ask for the target
   animal or photo. Otherwise infer a short description from visible features.
-  Keep a supplied name. Use “PawCue” when the name is unknown.
+  Keep a supplied name. Use “Pawify” when the name is unknown.
 
 ## Make four matching portraits
 
@@ -47,8 +47,8 @@ Use Python 3.10+, FFmpeg with libx264, ffprobe and the supplied launcher.
 Run `"$S" doctor` first. Automatic setup needs uv, curl and unzip on
 Apple Silicon macOS. Explain the download size before a fresh install.
 `"$S" setup` installs the runtime and about 21.3 GB of models. Respect the
-user's network and storage constraints. Use `PAWCUE_HOME` consistently
-when changing the default location under `~/.local/share/pawcue`.
+user's network and storage constraints. Use `PAWIFY_HOME` consistently
+when changing the default location under `~/.local/share/pawify`.
 
 Run one render at a time. Expect minutes per pack. Choose `standard` normally,
 `preview` for drafts, or `detail --warm` for the Dio look.

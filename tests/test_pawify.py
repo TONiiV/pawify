@@ -11,9 +11,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "pawcue"
+SKILL = ROOT / "skills" / "pawify"
 sys.path.insert(0, str(SKILL / "scripts"))
-import pawcue as app
+import pawify as app
 
 
 def make_sheet(dest, width=128, height=128):
@@ -56,7 +56,7 @@ def fake_animate(folder, state, seed, size, frames, **kwargs):
     )
 
 
-class PawCue(unittest.TestCase):
+class Pawify(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -71,7 +71,7 @@ class PawCue(unittest.TestCase):
             self.addCleanup(mock.stop)
 
     def cli(self, *args):
-        with patch.object(sys, "argv", ["pawcue", *map(str, args)]):
+        with patch.object(sys, "argv", ["pawify", *map(str, args)]):
             self.assertEqual(app.cli(), 0)
 
     def render(self, *extra):
@@ -91,8 +91,8 @@ class PawCue(unittest.TestCase):
     def test_installed_skill_needs_no_repository_or_weights(self):
         installed = self.work / "installed skill"
         shutil.copytree(SKILL, installed)
-        env = dict(os.environ, PAWCUE_HOME=str(self.work / "empty"))
-        launcher = installed / "scripts" / "pawcue"
+        env = dict(os.environ, PAWIFY_HOME=str(self.work / "empty"))
+        launcher = installed / "scripts" / "pawify"
         prompt = subprocess.check_output(
             [launcher, "prompt", "--identity", "brown rabbit"], env=env, text=True
         )

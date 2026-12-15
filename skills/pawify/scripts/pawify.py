@@ -213,7 +213,7 @@ def render(args):
     missing = requirements(local)
     if missing:
         flag = " --flux" if local else ""
-        raise RuntimeError(f"Run pawcue setup{flag}. Missing: {', '.join(missing)}")
+        raise RuntimeError(f"Run pawify setup{flag}. Missing: {', '.join(missing)}")
     engine.ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     size, frames = PRESETS[args.preset]
     folder = args.out.resolve()
@@ -305,9 +305,9 @@ def render(args):
 
 def cli():
     p = argparse.ArgumentParser(
-        prog="pawcue",
+        prog="pawify",
         description=__doc__,
-        epilog="Run pawcue setup [--flux] to install the local renderer on Apple Silicon.",
+        epilog="Run pawify setup [--flux] to install the local renderer on Apple Silicon.",
     )
     subs = p.add_subparsers(dest="action", required=True)
     setup = subs.add_parser(
@@ -342,7 +342,7 @@ def cli():
     r.add_argument(
         "--warm", action="store_true", help="Warm portrait grade used for Dio"
     )
-    r.add_argument("--name", default="PawCue")
+    r.add_argument("--name", default="Pawify")
     r.add_argument("--out", type=Path, required=True)
     r.add_argument(
         "--resume",
@@ -357,7 +357,7 @@ def cli():
     ex.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     if args.action == "setup":
-        p.error("Use the pawcue shell launcher to install the renderer.")
+        p.error("Use the pawify shell launcher to install the renderer.")
     elif args.action == "prompt":
         print(prompt(args.identity))
     elif args.action == "doctor":
@@ -385,4 +385,4 @@ if __name__ == "__main__":
     try:
         sys.exit(cli())
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-        sys.exit(f"pawcue: {exc}")
+        sys.exit(f"pawify: {exc}")

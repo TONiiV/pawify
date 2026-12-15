@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data:; img-src data:">
 <link rel="icon" href="data:,">
-<title>PawCue</title>
+<title>Pawify</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#f6f6f3;--dim:#a1a29e;--accent:#c1ee96}
@@ -112,7 +112,7 @@ function mount(i){
   clips.forEach(v=>v.pause())
   pack=packs[i]
   $('h1').textContent=pack.name
-  document.title=pack.name+' · PawCue'
+  document.title=pack.name+' · Pawify'
   hero.replaceChildren()
   clips=keys.map(key=>{
     const v=document.createElement('video')

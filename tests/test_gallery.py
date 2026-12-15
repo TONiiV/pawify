@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills" / "pawcue" / "scripts"))
-import pawcue
+sys.path.insert(0, str(ROOT / "skills" / "pawify" / "scripts"))
+import pawify
 
 PETS = ("dio", "golden-retriever", "rabbit", "red-panda")
 
@@ -19,12 +19,12 @@ class Gallery(unittest.TestCase):
             if pet == "dio":
                 self.assertFalse((folder / "reference.jpg").exists())
             else:
-                pawcue.check_square(folder / "sheet.png", sheet=True)
-            for key in pawcue.STATES:
+                pawify.check_square(folder / "sheet.png", sheet=True)
+            for key in pawify.STATES:
                 with self.subTest(pet=pet, key=key):
                     size, frames = (288, 144) if pet == "dio" else (224, 96)
-                    pawcue.validate_clip(folder / f"{key}.mp4", size, frames)
-                    gif = pawcue.probe(folder / f"{key}.gif")
+                    pawify.validate_clip(folder / f"{key}.mp4", size, frames)
+                    gif = pawify.probe(folder / f"{key}.gif")
                     self.assertEqual(gif["codec_name"], "gif")
                     self.assertAlmostEqual(float(gif["duration"]), 5, places=1)
 
@@ -35,7 +35,7 @@ class Gallery(unittest.TestCase):
             for path in paths:
                 self.assertTrue((ROOT / path).is_file(), path)
             for pet in PETS:
-                for key in pawcue.STATES:
+                for key in pawify.STATES:
                     for ext in ("gif", "mp4"):
                         self.assertIn(f"examples/{pet}/{key}.{ext}", paths)
 

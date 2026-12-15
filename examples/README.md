@@ -18,10 +18,10 @@ Dio was made with individually directed ImageGen portraits using the same privat
 From the repository root, after renderer setup, pick an example sheet and a fresh output directory.
 
 ```sh
-./pawcue render --sheet examples/rabbit/sheet.png --preset preview --seed 101 --name Rabbit --out out/rabbit
+./pawify render --sheet examples/rabbit/sheet.png --preset preview --seed 101 --name Rabbit --out out/rabbit
 ```
 
-The [ImageGen brief](../skills/pawcue/references/imagegen.txt) fixes the layout. [Motion prompts](../skills/pawcue/scripts/engine.py) control each five-second take. The [installer](../skills/pawcue/scripts/setup_models.py) lists the exact download revisions.
+The [ImageGen brief](../skills/pawify/references/imagegen.txt) fixes the layout. [Motion prompts](../skills/pawify/scripts/engine.py) control each five-second take. The [installer](../skills/pawify/scripts/setup_models.py) lists the exact download revisions.
 
 ### Portrait prompts
 
@@ -33,7 +33,7 @@ Use each brief with the corresponding reference photo above. The descriptions pr
 
 ## Components and weights
 
-PawCue ships the integration code. The following projects and model distributions have their own terms.
+Pawify ships the integration code. The following projects and model distributions have their own terms.
 
 - [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) runs the local models.
 - [Wan 2.2 I2V A14B, LightX2V four-step GGUF](https://huggingface.co/jayn7/WAN2.2-I2V_A14B-DISTILL-LIGHTX2V-4STEP-GGUF), [UMT5](https://huggingface.co/city96/umt5-xxl-encoder-gguf) and [TAEHV](https://github.com/madebyollin/taehv) generate and decode the video.
