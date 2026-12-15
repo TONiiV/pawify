@@ -15,7 +15,7 @@ if [ "${1:-}" = setup ] && { [ "$#" = 1 ] || { [ "$#" = 2 ] && [ "$2" = "--flux"
     umask 077
     if [ ! -x "$py" ]; then uv venv --python 3.12 "$root/runtime"; fi
     uv pip install --python "$py" -r "$here/requirements.txt"
-    exec "$py" "$here/setup_models.py" "$@"
+    exec "$py" -B "$here/setup_models.py" "$@"
 fi
 if [ ! -x "$py" ]; then py=python3; fi
-exec "$py" "$here/pawify.py" "$@"
+exec "$py" -B "$here/pawify.py" "$@"

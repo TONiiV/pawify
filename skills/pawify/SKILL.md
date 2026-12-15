@@ -5,9 +5,13 @@ description: Turn one pet or animal photo into a four-state animated agent avata
 
 # Pawify
 
-Work in a private output directory. Resolve `S` to the absolute path of
-`scripts/pawify` beside this skill. Run `"$S" --help` for the CLI. Keep
-user photos, generated media and weights out of the skill installation.
+Work in a private output directory. Locate this SKILL.md using the active
+agent's skill location, including when installed via symlink. Resolve `S`
+to the absolute path of `scripts/pawify` relative to this file. Run
+`"$S" --help` for the CLI. The skill needs no repository checkout.
+If local commands are unavailable, give the user the brief and the commands
+for the remaining steps. Keep user photos, generated media and weights
+outside the skill installation.
 Never reuse the demo clips as a result for a new animal.
 
 ## Choose the input
@@ -26,11 +30,12 @@ Never reuse the demo clips as a result for a new animal.
 1. Inspect the reference. Record coat pattern, ears, eyes and distinguishing
    features. Run `"$S" prompt --identity "a silver tabby with olive eyes and a white chin"`
    with the actual description. The template is in [references/imagegen.txt](references/imagegen.txt).
-2. Use the host's built-in ImageGen image editing tool with the photo as
-   its reference. Supply the entire printed brief. Request one opaque square
-   image. Save the returned file as `sheet.png` in the private job directory.
-   The CLI prints the prompt and has no hosted API client. If the tool is
-   unavailable, provide the brief and accept a returned sheet, or offer local FLUX.
+2. If the host exposes ImageGen, use its image editing tool with the photo
+   as reference. Otherwise provide the filled brief for external generation
+   or offer local FLUX. If the agent cannot inspect images, use the user's
+   description and label any visual checks as unverified. Supply the
+   entire printed brief. Request one opaque square image. Save the returned file as `sheet.png` in the private job directory.
+   The CLI prints the prompt and has no hosted API client.
 3. Run `"$S" split --sheet sheet.png --out check` with a fresh directory.
    Inspect all four outputs. The top row is `idle` (front portrait) and
    `work` (headphones, laptop, paws on keys). The bottom row is `waiting`

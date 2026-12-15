@@ -1,0 +1,28 @@
+name: Skill installation
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install into a clean project and run without the checkout
+        run: |
+          cd "$(mktemp -d)"
+          export PAWIFY_HOME="$PWD/unused"
+          npx --yes skills@1.11.0 install "$GITHUB_WORKSPACE" -p -y --no-telemetry --skill pawify \
+            -a codex claude-code cursor gemini-cli opencode github-copilot
+          for prefix in .agents .claude; do
+            skill="$prefix/skills/pawify"
+            test -f "$skill/SKILL.md"
+            test -f "$skill/assets/player.html"
+            "$skill/scripts/pawify" prompt --identity "calico cat" > brief.txt
+            grep -q "calico cat" brief.txt
+            test ! -d "$skill/scripts/__pycache__"
+          done
+          test ! -e "$PAWIFY_HOME"

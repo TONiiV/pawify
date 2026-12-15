@@ -4,7 +4,7 @@
 
 **一张宠物照，让你的编程助手有四种表情。**
 
-[English](README.md) · **简体中文** · [试玩四只动物](#试玩四只动物) · [安装技能](#安装技能) · [照片出处](examples/README.md)
+[English](README.md) · **简体中文** · [试玩四只动物](#试玩四只动物) · [安装技能](#安装技能)
 
 </div>
 
@@ -15,11 +15,35 @@
 | <a href="examples/rabbit/reference.jpg"><img width="98" alt="兔子 · 参考照" src="examples/rabbit/reference.jpg"></a><br><strong>兔子</strong> | <a href="examples/rabbit/idle.mp4"><img width="144" src="examples/rabbit/idle.gif" alt="兔子 · 待机"></a> | <a href="examples/rabbit/work.mp4"><img width="144" src="examples/rabbit/work.gif" alt="兔子 · 工作"></a> | <a href="examples/rabbit/waiting.mp4"><img width="144" src="examples/rabbit/waiting.gif" alt="兔子 · 等待"></a> | <a href="examples/rabbit/happy.mp4"><img width="144" src="examples/rabbit/happy.gif" alt="兔子 · 庆祝"></a> |
 | <a href="examples/red-panda/reference.jpg"><img width="98" alt="小熊猫 · 参考照" src="examples/red-panda/reference.jpg"></a><br><strong>小熊猫</strong> | <a href="examples/red-panda/idle.mp4"><img width="144" src="examples/red-panda/idle.gif" alt="小熊猫 · 待机"></a> | <a href="examples/red-panda/work.mp4"><img width="144" src="examples/red-panda/work.gif" alt="小熊猫 · 工作"></a> | <a href="examples/red-panda/waiting.mp4"><img width="144" src="examples/red-panda/waiting.gif" alt="小熊猫 · 等待"></a> | <a href="examples/red-panda/happy.mp4"><img width="144" src="examples/red-panda/happy.gif" alt="小熊猫 · 庆祝"></a> |
 
-点击动图可查看完整 MP4。第一列是参考照，Dio 这一行用生成的肖像代替私人原照。
+点击动图可查看完整 MP4。第一列是参考照，Dio 这一行用生成的肖像代替私人原照。[参考照出处](examples/README.md)
 
 助手开始干活，宠物就戴上耳机打字。它低头盯着蓝色水晶球时，轮到你回复了。任务完成，它会抱住一颗黄色星星。
 
 每套头像包含 **4 段 5 秒无声循环视频** 和一个独立的 HTML 播放器。生成一次就能反复切换，离线播放时无需运行模型。
+
+## 安装技能
+
+在项目目录中用 Node.js 自带的 `npx` 安装。安装器会识别可用的助手，也可以手动选择。
+
+```sh
+npx skills install TONiiV/pawify --skill pawify
+```
+
+要给多个助手一次安装，使用下面的命令。保留你需要的助手名称即可。`-p` 仅安装到当前项目，换成 `-g` 可供当前用户的所有项目使用。Windows 上如果无法创建符号链接，可加 `--copy`。
+
+```sh
+npx skills install TONiiV/pawify --skill pawify -p -a codex claude-code cursor gemini-cli opencode github-copilot -y
+```
+
+新开会话，选择 `pawify` 技能并附上照片。在 Codex 中可以用 `$pawify`，其他助手可用技能菜单或直接描述任务。
+
+> 用 Pawify 给我的金毛做四个状态。保留额头的白毛和耷拉的左耳，给我可以离线打开的播放器和四段视频。
+
+安装只包含[技能、脚本和模板](skills/pawify/SKILL.md)。助手需要有运行本地命令的权限。如果没有 ImageGen，可以让助手输出提示词，再交回一张四格图，或选用[全本地流程](#全本地流程)。下文的 `./pawify` 命令在仓库根目录执行，独立安装时由助手调用技能目录下的启动脚本。
+
+最好选一张只拍了一只动物、能看清脸和毛色的照片。技能默认用 **ImageGen** 做四格定妆照，检查每一格的构图和身份特征，再在本地用 **Wan 2.2** 生成动作。同一张图约束视频首尾，去掉重复的末帧，再用 **RIFE** 补帧，最后一帧到第一帧之间也会补。
+
+ImageGen 通过助手所在平台的图像服务处理照片，额度取决于平台。命令行提供[完整提示词](skills/pawify/references/imagegen.txt)，接收生成好的图片。如果原照不能离开设备，请直接走[全本地流程](#全本地流程)，也不要把照片附到云端聊天中。
 
 ## 试玩四只动物
 
@@ -32,23 +56,6 @@ cd pawify
 ```
 
 用浏览器打开 `out/gallery.html`。在顶部选择动物，点头像或按方向键切换状态。**Cycle** 每五秒切换一次，**MP4** 保存当前片段。开启系统的“减弱动态效果”后，播放器默认暂停。
-
-## 安装技能
-
-在仓库目录里执行以下命令，把[完整技能](skills/pawify/SKILL.md)复制到尚未安装 Pawify 的 Codex 环境中。技能可以单独使用。
-
-```sh
-mkdir -p "$HOME/.codex/skills"
-cp -R skills/pawify "$HOME/.codex/skills/"
-```
-
-在支持 ImageGen 的 Codex 新会话里附上宠物照片，用一句话描述想保留的细节。
-
-> $pawify 用这张照片给我的金毛做四个状态。保留额头的白毛和耷拉的左耳，给我可以离线打开的播放器和四段视频。
-
-最好选一张只拍了一只动物、能看清脸和毛色的照片。技能默认用 **ImageGen** 做四格定妆照，检查每一格的构图和身份特征，再在本地用 **Wan 2.2** 生成动作。同一张图约束视频首尾，去掉重复的末帧，再用 **RIFE** 补帧，最后一帧到第一帧之间也会补。
-
-ImageGen 通过助手所在平台的图像服务处理照片，额度取决于平台。命令行提供[完整提示词](skills/pawify/references/imagegen.txt)，接收生成好的图片。如果原照不能离开设备，请直接走[全本地流程](#全本地流程)，也不要把照片附到云端聊天中。
 
 ## 在 Apple Silicon 上生成视频
 
@@ -106,11 +113,3 @@ window.setAgentStatus("happy", "测试全部通过")
 ```
 
 第二个参数可以省略。未知状态返回 `false`，有效状态会关闭自动轮播。原生应用也能直接使用[四段 MP4](examples/dio)。
-
-## 开发与来源
-
-执行 `python3 -m unittest discover -s tests -v` 运行离线测试。测试使用真实 FFmpeg，模拟 GPU 推理。执行 `python3 tools/build_previews.py` 可以从 MP4 重新生成 README 动图。
-
-项目代码使用 [MIT](LICENSE) 许可。[素材和模型说明](examples/README.md) 列出了参考照出处和独立下载的组件。仓库不包含模型权重或私人原照。
-
-项目从一段 Meta Muse 录屏出发，借鉴 [REA](https://github.com/morluto/rea) 的方法观察界面行为，再独立实现交互。这里的提示词和模型组合由我们自行设计。

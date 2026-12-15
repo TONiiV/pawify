@@ -4,7 +4,7 @@
 
 **One pet photo. Four reactions for your agent.**
 
-**English** · [简体中文](README.zh-CN.md) · [Try the gallery](#try-the-gallery) · [Install the skill](#install-the-skill) · [Photo credits](examples/README.md)
+**English** · [简体中文](README.zh-CN.md) · [Try the gallery](#try-the-gallery) · [Install the skill](#install-the-skill)
 
 </div>
 
@@ -15,11 +15,35 @@
 | <a href="examples/rabbit/reference.jpg"><img width="98" alt="Rabbit · reference" src="examples/rabbit/reference.jpg"></a><br><strong>Rabbit</strong> | <a href="examples/rabbit/idle.mp4"><img width="144" src="examples/rabbit/idle.gif" alt="Rabbit · Idle"></a> | <a href="examples/rabbit/work.mp4"><img width="144" src="examples/rabbit/work.gif" alt="Rabbit · Working"></a> | <a href="examples/rabbit/waiting.mp4"><img width="144" src="examples/rabbit/waiting.gif" alt="Rabbit · Waiting"></a> | <a href="examples/rabbit/happy.mp4"><img width="144" src="examples/rabbit/happy.gif" alt="Rabbit · Celebrate"></a> |
 | <a href="examples/red-panda/reference.jpg"><img width="98" alt="Red panda · reference" src="examples/red-panda/reference.jpg"></a><br><strong>Red panda</strong> | <a href="examples/red-panda/idle.mp4"><img width="144" src="examples/red-panda/idle.gif" alt="Red panda · Idle"></a> | <a href="examples/red-panda/work.mp4"><img width="144" src="examples/red-panda/work.gif" alt="Red panda · Working"></a> | <a href="examples/red-panda/waiting.mp4"><img width="144" src="examples/red-panda/waiting.gif" alt="Red panda · Waiting"></a> | <a href="examples/red-panda/happy.mp4"><img width="144" src="examples/red-panda/happy.gif" alt="Red panda · Celebrate"></a> |
 
-Click a loop for the full MP4. The first column shows the source photos, except for Dio, whose original stays private. His thumbnail is a generated portrait.
+Click a loop for the full MP4. The first column shows the source photos, except for Dio, whose original stays private. His thumbnail is a generated portrait. [Photo sources](examples/README.md)
 
 Pawify gives your pet a role in your coding session. Headphones go on while the agent works. A glowing orb means it needs your input. When the task is done, your pet hugs a yellow star.
 
 Generate four silent **five-second MP4s** once, then switch between them instantly in a self-contained HTML player. Playback works offline and needs no GPU.
+
+## Install the skill
+
+Run this in your project with Node.js and npx installed. The installer detects available agents and lets you choose where to install Pawify.
+
+```sh
+npx skills install TONiiV/pawify --skill pawify
+```
+
+Install for several agents at once by keeping the names you use below. Replace `-p` (current project) with `-g` (all your projects) for a user-wide install. Add `--copy` if Windows restricts symlinks.
+
+```sh
+npx skills install TONiiV/pawify --skill pawify -p -a codex claude-code cursor gemini-cli opencode github-copilot -y
+```
+
+Start a new session, select `pawify` and attach a photo. Use `$pawify` in Codex or your agent's skill picker or natural language.
+
+> Use Pawify to make four loops of my dog Maple. Keep her white blaze and floppy left ear. Give me the offline player and the four videos.
+
+The installer includes the [skill, scripts and templates](skills/pawify/SKILL.md). Your agent needs local command execution. Without ImageGen, ask for the prompt and supply a finished sheet, or choose [local portraits](#local-portraits). The `./pawify` examples below run from a clone. A standalone skill uses its bundled launcher.
+
+Use one clear photo of one animal. The skill describes the markings, edits the reference with **ImageGen** and inspects a square sheet of four matching portraits. It then runs **Wan 2.2** locally with each portrait as both endpoints, drops the duplicate endpoint and uses **RIFE** to interpolate motion across the loop boundary.
+
+ImageGen uses the host's image service and its usage limits. The CLI provides the [exact prompt](skills/pawify/references/imagegen.txt) and takes the sheet as a file. For a photo that must stay on the device, choose the [local route](#local-portraits) before sharing it with a hosted service.
 
 ## Try the gallery
 
@@ -32,23 +56,6 @@ cd pawify
 ```
 
 Open `out/gallery.html` in your browser. Pick an animal, tap the portrait or use the arrow keys to change states. **Cycle** changes the pose every five seconds. **MP4** saves the active loop. The player respects reduced motion.
-
-## Install the skill
-
-From the checkout, copy the [standalone skill](skills/pawify/SKILL.md) into a free skill directory. The examples and weights stay outside the installation.
-
-```sh
-mkdir -p "$HOME/.codex/skills"
-cp -R skills/pawify "$HOME/.codex/skills/"
-```
-
-In a new Codex session with ImageGen available, attach a photo and try this request.
-
-> $pawify Make four loops of my dog Maple. Keep her white blaze and floppy left ear. Give me the offline player and the four videos.
-
-Use one clear photo of one animal. The skill describes the markings, edits the reference with **ImageGen** and inspects a square sheet of four matching portraits. It then runs **Wan 2.2** locally with each portrait as both endpoints, drops the duplicate endpoint and uses **RIFE** to interpolate motion across the loop boundary.
-
-ImageGen uses the host's image service and its usage limits. The CLI provides the [exact prompt](skills/pawify/references/imagegen.txt) and takes the sheet as a file. For a photo that must stay on the device, choose the [local route](#local-portraits) before sharing it with a hosted service.
 
 ## Render on Apple Silicon
 
@@ -106,11 +113,3 @@ window.setAgentStatus("happy", "All tests passed")
 ```
 
 The label is optional. Unknown keys return `false`. A status call turns off automatic cycling. You can also use the [four MP4s](examples/dio) directly in a native app.
-
-## Development and credits
-
-Run `python3 -m unittest discover -s tests -v` for offline tests with real FFmpeg and simulated GPU inference. Rebuild the README GIFs with `python3 tools/build_previews.py`.
-
-[MIT](LICENSE) covers the project code. See [example sources and model credits](examples/README.md) for the original photos and the components downloaded separately. The repository contains no weights or private source photos.
-
-The project began with a recording of Meta Muse and an approach inspired by [REA](https://github.com/morluto/rea). Pawify independently implements the visible interactions. The prompts and model choices here are our own.
